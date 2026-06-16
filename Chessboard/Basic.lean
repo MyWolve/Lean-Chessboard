@@ -12,10 +12,35 @@ non-overlapping tiles.
 import Mathlib.Tactic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Finset.Basic
+open Finset
+
 /- definitions -/
 
 def Chessboard := ZMod 8 × ZMod 8
 
-instance : Fintype Chessboard := by unfold chessboard; apply_instance
+instance : Fintype Chessboard := by unfold Chessboard; infer_instance
+instance : DecidableEq Chessboard := by unfold Chessboard; infer_instance
 
-def Mutilated : Finset Chessboard := univ \ {(0, 0), (7, 7)}
+def mutilated : Finset Chessboard := univ \ {(0,0), (7,7)}
+
+def right (u : Chessboard) := (u.1 + 1, u.2)
+def left (u : Chessboard) := (u.1 - 1, u.2)
+def up (u : Chessboard) := (u.1,u.2+1)
+def down (u : Chessboard) := (u.1,u.2-1)
+
+inductive domino
+| horizontal : Chessboard → domino
+| vertical : Chessboard → domino
+deriving DecidableEq
+
+open domino
+
+def squares : domino → Finset Chessboard
+| (horizontal u) => {u, right u}
+| (vertical u) => {u, up u}
+
+def white (p : Chessboard) : Prop := Even (p.1.val + p.2.val)
+
+instance : DecidablePred white := by intro; unfold white; infer_instance
+
+abbrev white_squares : Finset Chessboard := filter white univ
